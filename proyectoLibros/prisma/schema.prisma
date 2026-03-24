@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum EstadoLibro {
+  disponible
+  reservado
+  prestado
+}
+
+enum TipoPrestamo {
+  prestamo
+  reserva
+}
+
+enum EstadoPrestamo {
+  activo
+  devuelto
+  cancelado
+}
+
+model Libro {
+  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  titulo        String
+  autor         String
+  publicadoEn   Int
+  estado        EstadoLibro @default(disponible)
+  creadoEn      DateTime    @default(now())
+  actualizadoEn DateTime    @updatedAt
+  prestamos     Prestamo[]
+}
+
+model Usuarios {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  email     String     @unique
+  password  String
+  prestamos Prestamo[]
+}
+
+model Prestamo {
+  id          String         @id @default(auto()) @map("_id") @db.ObjectId
+  libroId     String         @db.ObjectId
+  usuarioId   String         @db.ObjectId
+  tipo        TipoPrestamo
+  estado      EstadoPrestamo @default(activo)
+  fechaInicio DateTime       @default(now())
+  fechaFin    DateTime?
+  libro       Libro          @relation(fields: [libroId], references: [id])
+  usuario     Usuarios       @relation(fields: [usuarioId], references: [id])
+}
